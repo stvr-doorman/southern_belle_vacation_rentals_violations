@@ -25,7 +25,7 @@
 
     /* ---------- side panels ---------- */
     .panel {
-      position: absolute; z-index: 10; background: #fff; color: var(--ink); padding: 12px; border-radius: 6px;
+      position: absolute; z-index: 10; background: #fff; color: var(--ink); padding: 0 12px 12px; border-radius: 6px;
       box-shadow: 0 0 10px rgba(0,0,0,0.5); font-size: 14px; line-height: 1.5; overflow-y: auto;
       max-height: calc(100vh - 42px - var(--bar-h) - 20px);
       transition: max-height 0.25s ease;
@@ -35,7 +35,8 @@
     .panel.collapsed .panel-header { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
     #filterPanel { top: 52px; left: 8px; width: 270px; }
     #companyPanel { top: 52px; right: 8px; width: 340px; }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    /* Header (title + Hide/Show) stays visible at the top while the panel scrolls. */
+    .panel-header { position: sticky; top: 0; z-index: 3; background: #fff; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
       border-bottom: 1px solid #ccc; padding-bottom: 4px; gap: 8px; }
     .panel-title { font-weight: bold; }
     .section-title { font-size: 12px; margin: 12px 0 6px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -127,10 +128,6 @@
     .tl-tick.active b { color: #64b5f6; }
     .tl-options { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: none; }
     .tl-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    /* Two columns so the key fits the bar; the bar grows if the text wraps. */
-    #legend { font-size: 12px; color: #ddd; flex: 0 1 auto; max-width: 46%; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 3px 16px; padding: 4px 0; }
-    #legend .row { display: flex; align-items: center; gap: 6px; }
-    #legend .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; border: 3px solid #fff; }
 
     /* ---------- popups ---------- */
     .popup-title { font-size: 14px; font-weight: bold; color: #000; margin-bottom: 4px; }
@@ -165,30 +162,19 @@
       background: rgba(20,20,20,0.85); font-size: 16px; }
 
     #dock { display: contents; }
-    #legendMobileWrap { display: none; }
-    #legendMobile { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink); }
-    #legendMobile .row { display: flex; align-items: center; gap: 6px; }
-    #legendMobile .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; border: 3px solid #fff; box-shadow: 0 0 0 1px #bbb; }
 
-    /* Medium windows: the key gets its own row under the slider. */
-    @media (min-width: 901px) and (max-width: 1250px) {
-      #timeline { flex-wrap: wrap; row-gap: 4px; }
-      #legend { order: 4; flex-basis: 100%; max-width: none; grid-template-columns: repeat(3, minmax(0, max-content)); padding: 0 0 2px; }
-    }
     @media (max-width: 900px) {
       :root { --bar-h: 118px; }
       #timeline { flex-wrap: wrap; gap: 6px 10px; padding: 6px 12px; }
       .tl-track { order: 3; flex-basis: 100%; }
-      #legend { display: none; }
-      #legendMobileWrap { display: block; }
       .long { display: none; } .short { display: inline; }
       h1 { text-align: left; font-size: 15px; padding: 11px 150px 11px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #shareWrap { gap: 6px; right: 6px; }
       #shareMsg { display: none; }
       #shareBtn, #aboutBtn { padding: 6px 10px; font-size: 13px; }
-      /* Filters & key docked full width at the top, Southern Belle full width at the bottom (above the timeline).
+      /* Filters docked full width at the top, Southern Belle full width at the bottom (above the timeline).
          Each open panel stops short of the other's bar, and the zoom buttons sit above the bottom bar. */
-      #dock .panel { left: 6px; right: 6px; width: auto; z-index: 25; padding: 8px 10px;
+      #dock .panel { left: 6px; right: 6px; width: auto; z-index: 25; padding: 0 10px 8px;
         max-height: calc(100vh - 42px - var(--bar-h) - 76px); }
       #dock #filterPanel { top: 48px; bottom: auto; }
       #dock #companyPanel { top: auto; bottom: calc(var(--bar-h) + 6px); }
@@ -197,6 +183,7 @@
     }
     /* Phones: both panels start collapsed as two buttons along the top; an open panel takes the full width. */
     @media (max-width: 768px) {
+      #dock .panel-header { padding-top: 8px; }
       .panel-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .filter-item input { transform: scale(1.35); margin-right: 10px; }
       .filter-item { min-height: 32px; }
@@ -217,16 +204,13 @@
   <!-- Shown first on every visit (once per browser session) -->
   <div id="notice" class="notice-overlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="notice-card">
-      <h2 id="noticeTitle">Read this first: these are screening flags, not findings</h2>
-      <p>This map shows only <b>Southern Belle Vacation Rentals</b> listings: those it hosts, plus listings quoting a Savannah permit that names it as rental agent. It compares the guests each Airbnb listing advertises with an occupancy limit worked out from the listing text and the City of Savannah's permit list. A flagged listing is not proof of a violation. The flags are wrong in some cases:</p>
+      <h2 id="noticeTitle">Southern Belle Vacation Rentals: advertised guests vs. permits</h2>
+      <p>Each circle is a Southern Belle Airbnb listing. Its advertised guests are compared with the guests its City of Savannah permits allow. A flag is a screening result, not proof of a violation:</p>
       <ul>
-        <li><b>Combo listings.</b> One listing can combine several permitted units, and its limit is their total. If the listing leaves out some permit numbers, or they were not detected, the limit shown is too low.</li>
-        <li><b>Omitted or unlisted permit numbers.</b> Many listings quote no permit, or a number that is not on the current city list. Their limits are estimated from bedrooms.</li>
-        <li><b>Rules changed over time.</b> Occupancy rules have changed. Some older permits were grandfathered and allow more guests per bedroom than today's rule.</li>
-        <li><b>Outside the City of Savannah</b> there is no occupancy list, so limits are estimates from bedroom counts.</li>
-        <li><b>Locations</b> are Airbnb's approximate map points, not confirmed addresses.</li>
+        <li>A listing can combine several permitted units. If some permit numbers are missing from the listing, the limit shown is too low.</li>
+        <li>Some older permits were grandfathered under earlier, more generous rules.</li>
+        <li>Circles sit at Airbnb's approximate location. A line joins each one to the parcel its permits are on (green).</li>
       </ul>
-      <p>By default every listing <b>1 or more guests</b> over a <b>high-confidence</b> limit is counted. These are listings where every permit quoted is on the city list, and the advertised guests exceed the guests those permits allow, added up. Even these can be wrong for the reasons above. Estimated violations can be turned on in the Filters panel.</p>
       <button id="noticeOk" type="button">I understand</button>
     </div>
   </div>
@@ -244,17 +228,16 @@
   <!-- Filters (from the original July 2026 map) -->
   <div class="panel" id="filterPanel">
     <div class="panel-header">
-      <div class="panel-title">Filters &amp; key</div>
+      <div class="panel-title">Filters</div>
       <button class="toggle-button" id="toggleFiltersBtn">Hide</button>
     </div>
-    <div id="legendMobileWrap"><div class="section-title">Key</div><div id="legendMobile"></div></div>
     <div class="section-title">Compliance</div>
     <label class="filter-item"><input type="checkbox" id="complianceCheckbox"> Show violations only</label>
     <label class="filter-item" title="Listings counted as violations at the previous scrape that are within the limit now"><input type="checkbox" id="fixedCheckbox"> Came into compliance since previous scrape</label>
     <label class="filter-item small" title="Listings over a limit estimated from bedrooms: no permit found, a permit not on the city list, or outside the City of Savannah"><input type="checkbox" id="estimatedCheckbox"> Include estimated or probable violations</label>
     <div class="muted" style="margin:-3px 0 6px 26px">Off: only high-confidence violations, where the limit is the guests permitted on every permit the listing quotes, added up.</div>
     <label class="filter-item"><input type="checkbox" id="verifiedLicenseCheckbox"> Permit found in listing</label>
-    <label class="filter-item small"><input type="checkbox" id="parcelsToggle" checked> Show parcels with a Savannah STVR permit (green)</label>
+    <label class="filter-item small"><input type="checkbox" id="parcelsToggle" checked> Show Southern Belle parcels (green) and lines to their listings</label>
 
     <div class="section-title">Search</div>
     <input id="propertySearchInput" class="text-input" type="search" placeholder="Host, permit number, address, title">
@@ -308,7 +291,6 @@
       <label><input type="checkbox" id="compareToggle"> Ring listings that changed since previous scrape</label>
       <label><input type="checkbox" id="showGone"> Show listings gone since previous scrape</label>
     </div>
-    <div id="legend"></div>
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.js"></script>
@@ -389,6 +371,27 @@
   function companyMatcher() {
     const withAgent = document.getElementById('companyAgent').checked;
     return rec => rec.c === SB || (withAgent && (rec.ca || []).includes(SB));
+  }
+
+  // Permit number -> centroid of the parcel it is on (data/parcels.js holds only Southern Belle parcels).
+  const PARCEL_AT = new Map();
+  ((window.PARCELS || {}).features || []).forEach(f => {
+    const ps = typeof f.properties.permits === 'string' ? JSON.parse(f.properties.permits) : f.properties.permits;
+    ps.forEach(q => PARCEL_AT.set(q.n, [f.properties.cx, f.properties.cy]));
+  });
+  // A line from each shown listing's map point to each parcel holding a permit it quotes (or a detected combo adds).
+  function linksGeoJSON(list) {
+    const features = [];
+    list.forEach(loc => {
+      const seen = new Set();
+      loc.permits.forEach(p => {
+        const at = PARCEL_AT.get(p.n);
+        if (!at || seen.has(at.join())) return;
+        seen.add(at.join());
+        features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[loc.dLon ?? loc.lon, loc.dLat ?? loc.lat], at] } });
+      });
+    });
+    return { type: 'FeatureCollection', features };
   }
 
   // Change of one listing relative to the previous scrape.
@@ -534,6 +537,7 @@
     if (map && map.getSource('strv')) {
       map.getSource('strv').setData(toGeoJSON(visible, false));
       map.getSource('gone').setData(toGeoJSON(visibleGone, true));
+      map.getSource('links').setData(linksGeoJSON(visible));
     }
     // Municipality counts reflect every filter except the municipality boxes.
     const base = current.filter(loc => passes(loc, f, true));
@@ -545,7 +549,6 @@
     });
     const muniFilter = activeMunicipalities.size ? ['in', ['get', 'NAME'], ['literal', [...activeMunicipalities]]] : ['==', ['get', 'NAME'], '__NONE__'];
     ['municipality-fill', 'municipality-outline'].forEach(id => map && map.getLayer(id) && map.setFilter(id, muniFilter));
-    renderLegend();
     writeUrl();
   }
 
@@ -877,25 +880,6 @@
     updateCompanyPanel();
   }
 
-  function renderLegend() {
-    const compare = document.getElementById('compareToggle').checked && snapIndex > 0;
-    const row = (bg, ring, text) => `<div class="row"><span class="dot" style="background:${bg};border-color:${ring}"></span>${text}</div>`;
-    let html = row(COLORS.critical, '#fff', `High-confidence violation, ${minOver()}+ over (number = guests over)`) +
-      (includeEst() ? row(COLORS.serious, '#fff', 'Estimated violation (limit estimated)')
-                    : row(COLORS.uncounted, '#fff', 'Over an estimated limit (not counted)')) +
-      row(COLORS.good, COLORS.combo, 'Yellow ring: detected combo, permit numbers missing from listing') +
-      row(COLORS.good, '#fff', 'Within the limit');
-    if (compare) html += row('#fff', RING.worse, 'Dark red ring: more guests than previous scrape') +
-      row('#fff', RING.better, 'Dark green ring: fewer guests than previous scrape') +
-      row('#fff', RING.added, 'Blue ring: new since previous scrape');
-    if (document.getElementById('fixedCheckbox').checked && snapIndex > 0)
-      html += `<div class="row"><span class="dot" style="background:${COLORS.critical}"></span><b style="font-size:18px;line-height:1">→</b><span class="dot" style="background:${COLORS.good}"></span>Came into compliance: guests over then → now (- = under)</div>`;
-    if (document.getElementById('parcelsToggle').checked)
-      html += `<div class="row"><span style="display:inline-block;width:14px;height:11px;background:rgba(10,172,35,0.35);border:2px solid #06701a;flex:none"></span>Parcel with a Savannah STVR permit (zoom in)</div>`;
-    if (document.getElementById('showGone').checked && snapIndex > 0) html += row('transparent', COLORS.neutral, 'Hollow: gone since previous scrape');
-    document.getElementById('legend').innerHTML = html;
-    document.getElementById('legendMobile').innerHTML = html;
-  }
 
   // ======================================================================
   // Popups
@@ -974,6 +958,7 @@
       ${loc.dc ? `<div class="combo-text">Detected combo: not all of its permits are in the listing description. With the permit${loc.permits.filter(p => p.inferred).length > 1 ? 's' : ''} marked below added, the limit is ${fmt(loc.a)}${over > 0 ? `, ${fmt(over)} short of the ${fmt(loc.g)} guests advertised` : `, enough for the ${fmt(loc.g)} guests advertised`}.</div>` : ''}
       ${!isGone && cameIntoCompliance(loc) ? (() => { const pr = history.get(loc.id)[snapIndex - 1];
         return `<div class="ok-text">${MV.down}Came into compliance: was ${fmt(pr.o)} over (${fmt(pr.g)} guests, limit ${fmt(pr.a)}) at the ${esc(snapDate(SNAPS[snapIndex - 1]))} scrape</div>`; })() : ''}
+      ${loc.rb ? `<div class="ok-text" style="font-weight:normal">${esc(loc.rb)}</div>` : ''}
       ${loc.nd ? `<div class="muted">Map point is ${fmt(loc.nd)} m outside Chatham County; assigned to the nearest jurisdiction.</div>` : ''}
       ${occupancyChart(loc)}
       <div class="history"><strong>Across scrapes:</strong>
@@ -1120,12 +1105,17 @@
         paint: { 'fill-color': ['get', '_color'], 'fill-opacity': 0.30 } });
       map.addLayer({ id: 'municipality-outline', type: 'line', source: 'municipalities',
         paint: { 'line-color': ['get', '_color'], 'line-width': 3, 'line-opacity': 0.9 } });
-      // Parcels holding a permit on the City of Savannah STVR list: green fill with an outline.
+      // Parcels holding a permit quoted by a Southern Belle listing: green fill with an outline.
       map.addSource('parcels', { type: 'geojson', data: window.PARCELS || { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'parcels-fill', type: 'fill', source: 'parcels', minzoom: 13,
         paint: { 'fill-color': COLORS.good, 'fill-opacity': 0.28 } });
       map.addLayer({ id: 'parcels-line', type: 'line', source: 'parcels', minzoom: 13,
         paint: { 'line-color': '#06701a', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.6, 17, 2] } });
+      // Lines from each listing's (approximate) Airbnb point to its parcel(s).
+      map.addSource('links', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'parcel-links', type: 'line', source: 'links', minzoom: 13,
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': '#06701a', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 17, 2.5], 'line-dasharray': [2, 1.5], 'line-opacity': 0.9 } });
       setParcelsVisible();
       map.on('click', 'parcels-fill', e => {
         // A click on a listing circle opens that listing instead.
@@ -1222,9 +1212,9 @@
   });
   function setParcelsVisible() {
     const v = document.getElementById('parcelsToggle').checked ? 'visible' : 'none';
-    ['parcels-fill', 'parcels-line'].forEach(id => map && map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v));
+    ['parcels-fill', 'parcels-line', 'parcel-links'].forEach(id => map && map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v));
   }
-  document.getElementById('parcelsToggle').addEventListener('change', () => { setParcelsVisible(); renderLegend(); writeUrl(); });
+  document.getElementById('parcelsToggle').addEventListener('change', () => { setParcelsVisible(); writeUrl(); });
   ['complianceCheckbox', 'verifiedLicenseCheckbox', 'compareToggle', 'showGone'].forEach(id =>
     document.getElementById(id).addEventListener('change', applyFilters));
   document.getElementById('propertySearchInput').addEventListener('input', applyFilters);

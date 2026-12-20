@@ -21,8 +21,8 @@ window.SNAPSHOTS = [
    "to": "2026-12-09"
   },
   "note": "Listing-by-listing Airbnb capture; permit numbers read from listing text and matched to city and county registries. Filtered to Southern Belle Vacation Rentals.",
-  "count": 312,
-  "over": 20,
+  "count": 319,
+  "over": 21,
   "over_high": 1,
   "county_count": 4347
  }

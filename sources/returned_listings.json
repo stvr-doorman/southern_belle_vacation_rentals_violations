@@ -1,0 +1,86 @@
+[
+  {
+    "id": "669669625893180157",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "Four-Suite Group Fun by Southern Belle",
+      "g": 16,
+      "b": 8
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 16+ guests, 8 bedrooms, permits SVR-00786, SVR-00787, SVR-00788 and SVR-00789 (24 guests permitted together). Added back by hand."
+  },
+  {
+    "id": "29203663",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "Forsyth Patio Pauses by Southern Belle",
+      "g": 2,
+      "b": 1
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 2 guests, 1 bedroom. Added back by hand."
+  },
+  {
+    "id": "50086111",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "Artist Stay by Southern Belle",
+      "g": 6,
+      "b": 3
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 6 guests, 3 bedrooms. Added back by hand."
+  },
+  {
+    "id": "1046316275927436490",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "Ocean Breezes Steps from Sand by Southern Belle",
+      "g": 8,
+      "b": 3
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 8 guests, 3 bedrooms. Added back by hand."
+  },
+  {
+    "id": "12606833",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "River Views & Beach Walks by Southern Belle",
+      "g": 11,
+      "b": 4
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 11 guests, 4 bedrooms. Added back by hand."
+  },
+  {
+    "id": "1567458564513203826",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "Luxurious Tybee Island Escape by Southern Belle",
+      "g": 16,
+      "b": 11
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 16+ guests, 11 bedrooms. Added back by hand."
+  },
+  {
+    "id": "971047320753240046",
+    "snapshot": "2026-12",
+    "copy_from": "2026-07",
+    "checked": "2026-12-20",
+    "set": {
+      "ti": "South-End Sea Air by Southern Belle",
+      "g": 6,
+      "b": 2
+    },
+    "note": "Not found in the Dec 5-9, 2026 scrape, but live on Airbnb when checked on Dec 20, 2026: 6 guests, 2 bedrooms. Added back by hand."
+  }
+]
