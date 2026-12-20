@@ -18,6 +18,7 @@
       --bar-h: 92px;
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
     body { background: #1e1e1e; color: #fff; margin: 0; font-family: Arial, sans-serif; }
     h1 { font-size: 18px; padding: 11px 10px; text-align: center; background: #222; margin: 0; color: #fff; font-weight: bold; }
     #map { position: absolute; top: 42px; left: 0; right: 0; bottom: var(--bar-h); }
@@ -105,13 +106,13 @@
 
     /* ---------- timeline bar ---------- */
     #timeline {
-      position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar-h); background: #222; border-top: 1px solid #333;
+      position: absolute; left: 0; right: 0; bottom: 0; min-height: 92px; background: #222; border-top: 1px solid #333;
       display: flex; align-items: center; gap: 14px; padding: 8px 16px; z-index: 20;
     }
     #playBtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #555; background: #333; color: #fff;
       font-size: 18px; cursor: pointer; flex: none; }
     #playBtn:hover { background: #444; }
-    .tl-track { position: relative; flex: 1; min-width: 180px; padding: 0 10px; }
+    .tl-track { position: relative; flex: 1 1 380px; min-width: 360px; padding: 0 10px; }
     #tlSlider { width: 100%; margin: 0; accent-color: #1976d2; cursor: pointer; }
     .tl-ticks { position: relative; height: 34px; margin-top: 2px; }
     .tl-tick { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; cursor: pointer;
@@ -126,7 +127,8 @@
     .tl-tick.active b { color: #64b5f6; }
     .tl-options { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: none; }
     .tl-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    #legend { font-size: 12px; color: #ddd; flex: none; display: flex; flex-direction: column; gap: 3px; }
+    /* Two columns so the key fits the bar; the bar grows if the text wraps. */
+    #legend { font-size: 12px; color: #ddd; flex: 0 1 auto; max-width: 46%; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 3px 16px; padding: 4px 0; }
     #legend .row { display: flex; align-items: center; gap: 6px; }
     #legend .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; border: 3px solid #fff; }
 
@@ -168,9 +170,14 @@
     #legendMobile .row { display: flex; align-items: center; gap: 6px; }
     #legendMobile .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; border: 3px solid #fff; box-shadow: 0 0 0 1px #bbb; }
 
+    /* Medium windows: the key gets its own row under the slider. */
+    @media (min-width: 901px) and (max-width: 1250px) {
+      #timeline { flex-wrap: wrap; row-gap: 4px; }
+      #legend { order: 4; flex-basis: 100%; max-width: none; grid-template-columns: repeat(3, minmax(0, max-content)); padding: 0 0 2px; }
+    }
     @media (max-width: 900px) {
       :root { --bar-h: 118px; }
-      #timeline { flex-wrap: wrap; height: var(--bar-h); gap: 6px 10px; padding: 6px 12px; }
+      #timeline { flex-wrap: wrap; gap: 6px 10px; padding: 6px 12px; }
       .tl-track { order: 3; flex-basis: 100%; }
       #legend { display: none; }
       #legendMobileWrap { display: block; }
@@ -731,6 +738,11 @@
     if (activeLicenseTypes.size !== availableLicenseTypes.length) p.set('pt', [...activeLicenseTypes].join(LIST_SEP));
     if (activeRentalTypes.size !== availableRentalTypes.length) p.set('rt', [...activeRentalTypes].join(LIST_SEP));
     if (!checked('companyAgent')) p.set('agent', '0');
+    // Open or closed: Filters & key panel, Southern Belle panel, Advanced filters, About the data dialog.
+    p.set('filters', document.getElementById('filterPanel').classList.contains('collapsed') ? '0' : '1');
+    p.set('sb', document.getElementById('companyPanel').classList.contains('collapsed') ? '0' : '1');
+    if (document.getElementById('advancedFiltersContent').classList.contains('expanded')) p.set('adv', '1');
+    if (document.getElementById('notice').classList.contains('active')) p.set('about', '1');
     if (map) { const c = map.getCenter(); p.set('at', `${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(2)}`); }
     return `${location.origin === 'null' ? location.href.split('?')[0] : location.origin + location.pathname}?${p.toString()}`;
   }
@@ -847,7 +859,7 @@
       const pct = SNAPS.length > 1 ? (i / (SNAPS.length - 1)) * 100 : 50;
       const edge = SNAPS.length > 1 ? (i === 0 ? ' first' : i === SNAPS.length - 1 ? ' last' : '') : '';
       const over = all.filter(h => counted(h[i])).length;
-      return `<div class="tl-tick${edge}${i === snapIndex ? ' active' : ''}" data-i="${i}" style="left:${pct}%" title="${esc(s.note)}"><b>${esc(snapDate(s))}</b>${fmt(s.count)} listings · ${fmt(over)} ${includeEst() ? 'over' : 'high-conf. over'}</div>`;
+      return `<div class="tl-tick${edge}${i === snapIndex ? ' active' : ''}" data-i="${i}" style="left:${pct}%" title="${esc(s.note)}"><b>${esc(snapDate(s))}</b>${fmt(s.count)} listings · ${fmt(over)} over</div>`;
     }).join('');
     ticks.querySelectorAll('.tl-tick').forEach(t => t.addEventListener('click', () => setSnapshot(Number(t.dataset.i))));
   }
@@ -1220,13 +1232,13 @@
   // Data caveats: shown first on each visit (once per browser session, so a refresh keeps your place), and
   // again from "About the data".
   const notice = document.getElementById('notice');
-  const openNotice = () => { notice.classList.add('active'); document.getElementById('noticeOk').focus(); };
-  const closeNotice = () => { notice.classList.remove('active'); try { sessionStorage.setItem('sbNoticeSeen', '1'); } catch (e) {} };
+  const openNotice = () => { notice.classList.add('active'); document.getElementById('noticeOk').focus(); writeUrl(); };
+  const closeNotice = () => { notice.classList.remove('active'); try { sessionStorage.setItem('sbNoticeSeen', '1'); } catch (e) {} writeUrl(); };
   document.getElementById('noticeOk').addEventListener('click', closeNotice);
   document.getElementById('aboutBtn').addEventListener('click', openNotice);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && notice.classList.contains('active')) closeNotice(); });
   let seen = false; try { seen = sessionStorage.getItem('sbNoticeSeen') === '1'; } catch (e) {}
-  if (!seen) openNotice();
+  if (!seen || URL_IN.get('about') === '1') openNotice();
   document.getElementById('companyAgent').addEventListener('change', onCompanyChange);
   document.getElementById('overLimitSlider').addEventListener('input', e => {
     document.getElementById('overLimitValue').textContent = overWord(e.target.value);
@@ -1235,11 +1247,17 @@
   document.getElementById('licenseCountSlider').addEventListener('input', e => {
     document.getElementById('licenseCountValue').textContent = `${e.target.value} or more`; applyFilters();
   });
-  document.getElementById('advancedFiltersBtn').addEventListener('click', e => {
-    const expanded = document.getElementById('advancedFiltersContent').classList.toggle('expanded');
-    e.target.setAttribute('aria-expanded', String(expanded));
-    e.target.textContent = `Advanced filters ${expanded ? '▾' : '▸'}`;
+  function setAdvanced(expanded) {
+    document.getElementById('advancedFiltersContent').classList.toggle('expanded', expanded);
+    const btn = document.getElementById('advancedFiltersBtn');
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.textContent = `Advanced filters ${expanded ? '▾' : '▸'}`;
+  }
+  document.getElementById('advancedFiltersBtn').addEventListener('click', () => {
+    setAdvanced(!document.getElementById('advancedFiltersContent').classList.contains('expanded'));
+    writeUrl();
   });
+  if (URL_IN.get('adv') === '1') setAdvanced(true);
   document.getElementById('resetZoomBtn').addEventListener('click', () => {
     fitTo(visible.length ? visible : current);
   });
@@ -1257,9 +1275,25 @@
       setCollapsed(btnId, panelId, !open);
       // On a phone only one panel is open at a time, so the map stays visible.
       if (open && isPhone()) PANELS.forEach(([b, p]) => { if (p !== panelId) setCollapsed(b, p, true); });
+      writeUrl();
     });
-    if (isPhone()) setCollapsed(btnId, panelId, true);
   });
+  // Starting state: from the URL (filters=1/0, sb=1/0) when given; otherwise open on a wide screen, closed on a phone.
+  {
+    const want = PANELS.map(([, panelId], i) => {
+      const v = URL_IN.get(i === 0 ? 'filters' : 'sb');
+      return v === '1' ? true : v === '0' ? false : !isPhone();
+    });
+    if (isPhone() && want[0] && want[1]) want[0] = false;   // one open panel at a time on a phone: keep Southern Belle
+    PANELS.forEach(([btnId, panelId], i) => setCollapsed(btnId, panelId, !want[i]));
+  }
+
+  // The timeline bar grows to fit its contents (the key can wrap); the map and panels follow its height.
+  const timelineEl = document.getElementById('timeline');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--bar-h', timelineEl.offsetHeight + 'px');
+    if (map) map.resize();
+  }).observe(timelineEl);
   document.getElementById('mobilePopupClose').addEventListener('click', () => document.getElementById('mobilePopupOverlay').classList.remove('active'));
   document.getElementById('mobilePopupOverlay').addEventListener('click', e => { if (e.target.id === 'mobilePopupOverlay') e.target.classList.remove('active'); });
 

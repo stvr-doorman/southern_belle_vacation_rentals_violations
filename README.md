@@ -19,6 +19,8 @@ All the high-confidence violations are in Savannah; Tybee Island has no city per
 
 27 listings that were violations in July are within the limit in December.
 
+- **Links:** every setting is kept in the page address, including whether each panel is open (`filters=1/0`, `sb=1/0`), Advanced filters (`adv=1`) and the About the data dialog (`about=1`). Share this page copies that address.
+
 ## Run it
 
 Open `index.html` in a browser. No server is needed; it loads MapLibre and OpenStreetMap tiles from the internet.
