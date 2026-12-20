@@ -780,7 +780,9 @@
 
   function urlSnapIndex() {
     const i = SNAPS.findIndex(s => s.id === URL_IN.get('s'));
-    return i >= 0 ? i : 0;   // default: the earliest scrape
+    if (i >= 0) return i;
+    // "Came into compliance" needs a previous scrape: a link with it on opens the latest scrape.
+    return URL_IN.get('fixed') === '1' ? SNAPS.length - 1 : 0;   // default: the earliest scrape
   }
 
   // A shared card link (card=<listing id>) opens that listing's popup, centered, on load.
@@ -858,7 +860,7 @@
     gone = snapIndex > 0 ? [...history.values()].filter(h => h[snapIndex - 1] && !h[snapIndex]).map(h => prepare(h[snapIndex - 1], snapIndex - 1)) : [];
     spreadCoincident(current); spreadCoincident(gone);
     const disabled = snapIndex === 0;
-    ['compareToggle', 'showGone', 'fixedCheckbox'].forEach(id => { document.getElementById(id).disabled = disabled; });
+    ['compareToggle', 'showGone'].forEach(id => { document.getElementById(id).disabled = disabled; });
     applyFilters();
     updateCompanyPanel();
   }
@@ -1195,9 +1197,13 @@
 
   // ---------- control wiring ----------
   document.getElementById('estimatedCheckbox').addEventListener('change', () => { renderTicks(); setSnapshot(snapIndex); });
+  // Checking "Came into compliance" on the first scrape moves the timeline to the latest scrape, where the
+  // red -> green pairs (previous scrape -> now) can be shown, and frames them on the map.
   document.getElementById('fixedCheckbox').addEventListener('change', e => {
     if (e.target.checked) document.getElementById('complianceCheckbox').checked = false;
-    applyFilters(); updateCompanyPanel();
+    if (e.target.checked && snapIndex === 0 && SNAPS.length > 1) setSnapshot(SNAPS.length - 1);
+    else { applyFilters(); updateCompanyPanel(); }
+    if (e.target.checked) fitTo(visible);
   });
   document.getElementById('complianceCheckbox').addEventListener('change', e => {
     if (e.target.checked) document.getElementById('fixedCheckbox').checked = false;
