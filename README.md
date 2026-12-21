@@ -30,7 +30,7 @@ Open `index.html` in a browser. No server is needed; it loads MapLibre and OpenS
 `data/` is filtered from the full timeline repo:
 
 ```
-git clone https://github.com/MichaelWoodc/stvr-occupancy-timeline
+git clone 
 node build_southern_belle_data.js path/to/stvr-occupancy-timeline
 ```
 
@@ -55,7 +55,7 @@ Open `index.html` in a browser. No server is needed; it loads MapLibre and OpenS
 `data/` is filtered from the full timeline repo:
 
 ```
-git clone https://github.com/MichaelWoodc/stvr-occupancy-timeline
+git clone 
 node build_southern_belle_data.js path/to/stvr-occupancy-timeline
 ```
 
