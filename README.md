@@ -1,6 +1,6 @@
 # Southern Belle Vacation Rentals: Occupancy Timeline
 
-The Chatham County STVR occupancy timeline map (`MichaelWoodc/stvr-occupancy-timeline`), cut down to Southern Belle Vacation Rentals only.
+The Chatham County STVR occupancy timeline map (`stvr-occupancy-timeline`), cut down to Southern Belle Vacation Rentals only.
 
 - **Listings shown:** those Southern Belle hosts, plus listings that quote a Savannah permit naming Southern Belle as rental agent (a checkbox in the right panel turns those off).
 - **Violations:** every listing 1 or more guests over a high-confidence limit counts by default. The slider in Filters raises the threshold.
